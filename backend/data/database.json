@@ -1,0 +1,29 @@
+{
+  "users": [
+    {
+      "id": "usr_1786869583509_45nsv",
+      "createdAt": "2026-08-16T08:39:43.510Z",
+      "name": "MANAS KUMAR",
+      "email": "manasku2007@gmail.com",
+      "password": "$2a$10$jBdTu6VyamezTLbK81s98.I7mt2GLVtQloxTxJ6.kR3H0joaUTZR6"
+    },
+    {
+      "id": "usr_1786869619505_szfby",
+      "createdAt": "2026-08-16T08:40:19.505Z",
+      "name": "MANAS KUMAR",
+      "email": "manasku200@gmail.com",
+      "password": "$2a$10$7WcXPg8EmWpq8yXuzgZi8OJ39AC2uRv6UxnniFNsUfdeVIe4CFTkO"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "tsk_1786869986260_ask9z",
+      "createdAt": "2026-08-16T08:46:26.260Z",
+      "completed": false,
+      "userId": "usr_1786869619505_szfby",
+      "title": "deploy website on cloud",
+      "category": "Frontend",
+      "priority": "medium"
+    }
+  ]
+}

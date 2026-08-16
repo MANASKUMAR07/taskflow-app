@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow &bull; Full-Stack Learning App</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Remixicon for sleek iconography -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background decorative elements -->
+  <div class="glow-orb glow-1"></div>
+  <div class="glow-orb glow-2"></div>
+
+  <div class="app-wrapper">
+
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="ri-flashlight-fill"></i>
+        </div>
+        <div class="brand-text">
+          <h1>TaskFlow <span class="badge badge-primary">Full-Stack Lab</span></h1>
+          <p class="subtitle">Learn Frontend, REST APIs, and Deployment</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Server Connection Status Pill -->
+        <div id="server-status" class="status-pill status-checking">
+          <span class="status-dot"></span>
+          <span id="server-status-text">Checking Server...</span>
+        </div>
+
+        <!-- User Profile (Visible when logged in) -->
+        <div id="user-profile-menu" class="user-profile hidden">
+          <div class="user-avatar" id="user-avatar-initials">JS</div>
+          <div class="user-info">
+            <span class="user-name" id="display-user-name">John Doe</span>
+            <span class="user-email" id="display-user-email">john@example.com</span>
+          </div>
+          <button id="logout-btn" class="btn btn-outline-danger btn-sm" title="Log Out">
+            <i class="ri-logout-box-r-line"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-container">
+
+      <!-- ================= SECTION 1: AUTHENTICATION (Logged Out View) ================= -->
+      <section id="auth-section" class="auth-section">
+        <div class="auth-card">
+          <!-- Auth Tabs: Login vs Register -->
+          <div class="auth-tabs">
+            <button id="tab-login" class="tab-btn active" onclick="switchAuthTab('login')">
+              <i class="ri-lock-password-line"></i> Sign In
+            </button>
+            <button id="tab-register" class="tab-btn" onclick="switchAuthTab('register')">
+              <i class="ri-user-add-line"></i> Create Account
+            </button>
+          </div>
+
+          <!-- Alert message box -->
+          <div id="auth-alert" class="alert hidden"></div>
+
+          <!-- Login Form -->
+          <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email"><i class="ri-mail-line"></i> Email Address</label>
+              <input type="email" id="login-email" placeholder="alex@example.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label for="login-password"><i class="ri-key-2-line"></i> Password</label>
+              <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
+              <span>Sign In to TaskFlow</span>
+              <i class="ri-arrow-right-line"></i>
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label for="register-name"><i class="ri-user-line"></i> Full Name</label>
+              <input type="text" id="register-name" placeholder="Alex Morgan" required autocomplete="name">
+            </div>
+
+            <div class="form-group">
+              <label for="register-email"><i class="ri-mail-line"></i> Email Address</label>
+              <input type="email" id="register-email" placeholder="alex@example.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label for="register-password"><i class="ri-key-2-line"></i> Password <span class="label-hint">(min. 6 characters)</span></label>
+              <input type="password" id="register-password" placeholder="••••••••" minlength="6" required autocomplete="new-password">
+            </div>
+
+            <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block">
+              <span>Create Free Account</span>
+              <i class="ri-user-follow-line"></i>
+            </button>
+          </form>
+
+          <!-- Educational Explainer -->
+          <div class="auth-footer-note">
+            <i class="ri-shield-check-line"></i>
+            <span>Passwords are hashed with <strong>bcrypt</strong> and authenticated via <strong>JWT</strong>.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 2: DASHBOARD (Logged In View) ================= -->
+      <section id="dashboard-section" class="dashboard-section hidden">
+
+        <!-- Quick Stats & Creation Bar -->
+        <div class="dashboard-grid">
+
+          <!-- Left Column: Create Task & Learning Live Inspector -->
+          <div class="dashboard-sidebar">
+            
+            <!-- Create Task Card -->
+            <div class="card create-task-card">
+              <div class="card-header">
+                <h3><i class="ri-add-circle-line"></i> Add New Task</h3>
+              </div>
+              <form id="create-task-form" onsubmit="handleCreateTask(event)">
+                <div class="form-group">
+                  <label for="task-title">What needs to be done?</label>
+                  <input type="text" id="task-title" placeholder="e.g., Deploy backend to Render..." required>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label for="task-category">Category</label>
+                    <select id="task-category">
+                      <option value="Frontend">🎨 Frontend</option>
+                      <option value="Backend">⚙️ Backend</option>
+                      <option value="DevOps">🚀 DevOps</option>
+                      <option value="Database">🗄️ Database</option>
+                      <option value="General">📌 General</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group flex-1">
+                    <label for="task-priority">Priority</label>
+                    <select id="task-priority">
+                      <option value="low">🟢 Low</option>
+                      <option value="medium" selected>🟡 Medium</option>
+                      <option value="high">🔴 High</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" id="create-task-btn" class="btn btn-primary btn-block">
+                  <i class="ri-send-plane-fill"></i> Save Task to API
+                </button>
+              </form>
+            </div>
+
+            <!-- Real-Time Network & Auth Inspector for Learning -->
+            <div class="card inspector-card">
+              <div class="card-header">
+                <h3><i class="ri-terminal-box-line"></i> Live API Inspector</h3>
+                <span class="badge badge-accent">Learning Tool</span>
+              </div>
+              <div class="inspector-content">
+                <p class="inspector-desc">See the real HTTP requests and JWT headers your frontend sends to your backend:</p>
+                <div class="inspector-code-block">
+                  <div class="code-header">
+                    <span id="live-method" class="method-tag">GET</span>
+                    <span id="live-url" class="url-tag">/api/tasks</span>
+                    <span id="live-status" class="status-code">200 OK</span>
+                  </div>
+                  <pre id="live-payload">Waiting for API request...</pre>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Task List & Filtering -->
+          <div class="dashboard-main">
+            <div class="card task-list-card">
+              
+              <!-- Filter & Search Toolbar -->
+              <div class="task-toolbar">
+                <div class="search-box">
+                  <i class="ri-search-line"></i>
+                  <input type="text" id="task-search-input" placeholder="Search tasks..." oninput="filterAndRenderTasks()">
+                </div>
+
+                <div class="filter-tabs">
+                  <button class="filter-tab active" data-filter="all" onclick="setTaskFilter('all', this)">All</button>
+                  <button class="filter-tab" data-filter="pending" onclick="setTaskFilter('pending', this)">Pending</button>
+                  <button class="filter-tab" data-filter="completed" onclick="setTaskFilter('completed', this)">Completed</button>
+                </div>
+              </div>
+
+              <!-- Task List Container -->
+              <div id="task-list-container" class="task-list">
+                <!-- Task items rendered dynamically by app.js -->
+              </div>
+
+              <!-- Empty State -->
+              <div id="empty-state" class="empty-state hidden">
+                <div class="empty-icon"><i class="ri-checkbox-multiple-line"></i></div>
+                <h4>No tasks found</h4>
+                <p>Create your first task on the left or clear your filter.</p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- App Footer with Learning Links -->
+    <footer class="app-footer">
+      <p>💡 Built for full-stack learners &bull; Powered by Node.js, Express & Vanilla JS</p>
+      <div class="footer-links">
+        <a href="#help" onclick="toggleGuideModal(true)"><i class="ri-book-read-line"></i> Architecture Guide</a>
+        <span>&bull;</span>
+        <a href="/api/health" target="_blank"><i class="ri-heart-pulse-line"></i> API Health Check</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Educational Guide Modal -->
+  <div id="guide-modal" class="modal hidden">
+    <div class="modal-overlay" onclick="toggleGuideModal(false)"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="ri-compass-3-line"></i> How TaskFlow Works Under the Hood</h2>
+        <button class="modal-close" onclick="toggleGuideModal(false)"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-step">
+          <h4>1. 🎨 Frontend (HTML/CSS/JS)</h4>
+          <p>The browser collects user actions (forms, button clicks) and triggers JavaScript <code>fetch()</code> requests to communicate with the server without refreshing the page.</p>
+        </div>
+        <div class="guide-step">
+          <h4>2. 🛡️ Authentication (JWT & bcrypt)</h4>
+          <p>When you sign up, the backend hashes your password securely. When you log in, it verifies the password and issues a signed JSON Web Token (JWT) saved in <code>localStorage</code>.</p>
+        </div>
+        <div class="guide-step">
+          <h4>3. ⚙️ Backend (Node.js & Express REST API)</h4>
+          <p>The Express server receives HTTP requests (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>), verifies the JWT via <code>authMiddleware</code>, and performs CRUD operations.</p>
+        </div>
+        <div class="guide-step">
+          <h4>4. 🚀 Cloud Deployment</h4>
+          <p>The backend is deployed to a free server host (like <strong>Render</strong> or <strong>Railway</strong>), and the frontend is deployed to a static host (like <strong>Vercel</strong> or <strong>Netlify</strong>).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
